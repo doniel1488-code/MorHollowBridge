@@ -4,3 +4,19 @@ main: ru.morhollow.bridge.MorHollowBridge
 api-version: '1.21.11'
 author: MorHollow
 softdepend: [MorHollowAuth]
+commands:
+  mhbridge:
+    description: Статус Minecraft Bridge
+    usage: /mhbridge
+    permission: morhollow.bridge.admin
+  mhlink:
+    description: Привязка игрового аккаунта к Discord
+    usage: /mhlink <код>
+    permission: morhollow.bridge.link
+permissions:
+  morhollow.bridge.admin:
+    description: Просмотр состояния Bridge
+    default: op
+  morhollow.bridge.link:
+    description: Привязка аккаунта к Discord
+    default: true
