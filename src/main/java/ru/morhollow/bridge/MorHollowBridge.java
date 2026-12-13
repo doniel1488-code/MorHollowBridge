@@ -4,6 +4,7 @@
 package ru.morhollow.bridge;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -87,7 +88,7 @@ implements Listener {
         this.authenticated = Bukkit.getPluginManager().isPluginEnabled("MorHollowAuth");
         this.relay = this.getConfig().getBoolean("relay-chat", false);
         if (!this.authenticated) this.getLogger().warning("MorHollowAuth is not enabled: Discord linking is disabled until authentication is installed.");
-        this.executor = new ThreadPoolExecutor(2, 2, 30L, TimeUnit.SECONDS, new ArrayBlockingQueue(24), MorHollowBridge::lambda$onEnable$0, new ThreadPoolExecutor.AbortPolicy());
+        this.executor = new ThreadPoolExecutor(2, 2, 30L, TimeUnit.SECONDS, new ArrayBlockingQueue<>(24), task -> { Thread thread = new Thread(task, "MorHollowBridge-IO"); thread.setDaemon(true); return thread; }, new ThreadPoolExecutor.AbortPolicy());
         this.running = true;
         this.refreshAudience();
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -131,7 +132,7 @@ implements Listener {
     private void main(Runnable task) {
         if (this.running) {
             try {
-                Bukkit.getScheduler().runTask(this, this::lambda$main$1 /* captured: task */);
+                Bukkit.getScheduler().runTask(this, () -> { if (this.running) task.run(); });
             }
             catch (RuntimeException e2) {
             }
@@ -202,7 +203,7 @@ implements Listener {
         tmp0[6] = "online_mode";
         tmp0[7] = String.valueOf(Bukkit.getOnlineMode());
         Map<String, String> payload = (Map<String, String>)(Map)MorHollowBridge.form(tmp0);
-        if (!this.submit(this::lambda$heartbeat$2 /* captured: payload */)) {
+        if (!this.submit(() -> {\n            try { this.http.post("status", payload); this.lastHeartbeat = System.currentTimeMillis(); }\n            catch (IOException exception) { this.warn(); }\n            finally { this.heartbeatPending.set(false); }\n        })) {
             this.heartbeatPending.set(false);
         }
     }
@@ -211,7 +212,7 @@ implements Listener {
         if (!this.pollPending.compareAndSet(false, true)) {
             return;
         }
-        if (!this.submit(this::lambda$poll$4)) {
+        if (!this.submit(() -> {\n            try { this.http.post("poll", Map.of()); }\n            catch (IOException exception) { this.warn(); }\n            finally { this.pollPending.set(false); }\n        })) {
             this.pollPending.set(false);
         }
     }
@@ -254,7 +255,7 @@ implements Listener {
         tmp0[4] = "message";
         tmp0[5] = message;
         Map<String, String> payload = (Map<String, String>)(Map)MorHollowBridge.form(tmp0);
-        this.submit(this::lambda$onChat$5 /* captured: payload */);
+        this.submit(() -> { try { this.http.post("chat", payload); } catch (IOException exception) { this.warn(); } });
     }
 
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
@@ -304,7 +305,7 @@ implements Listener {
         tmp0[6] = "online_mode";
         tmp0[7] = String.valueOf(Bukkit.getOnlineMode());
         Map<String, String> payload = (Map<String, String>)(Map)MorHollowBridge.form(tmp0);
-        if (!this.submit(this::lambda$onCommand$8 /* captured: payload, id */)) {
+        if (!this.submit(() -> {\n            try {\n                String response = this.http.post("link", payload);\n                String safeResponse = BridgeText.clean(response, 180);\n                this.main(() -> { Player online = Bukkit.getPlayer(id); if (online != null) MorHollowBridge.send(online, safeResponse.isEmpty() ? "Core принял запрос привязки." : "Ответ Core: " + safeResponse, LIGHT); });\n            } catch (IOException exception) {\n                this.warn();\n                this.main(() -> { Player online = Bukkit.getPlayer(id); if (online != null) MorHollowBridge.send(online, "Не удалось связаться с Core. Попробуй позже.", BAD); });\n            } finally { this.linkPending.remove(id); }\n        })) {
             this.linkPending.remove(id);
             MorHollowBridge.send(p, "\u0421\u0432\u044f\u0437\u043a\u0430 \u0437\u0430\u043d\u044f\u0442\u0430, \u043f\u043e\u0432\u0442\u043e\u0440\u0438 \u043f\u043e\u0437\u0436\u0435.", BAD);
         }
