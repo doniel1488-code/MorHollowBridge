@@ -1,5 +1,13 @@
-bridge-url: "http://127.0.0.1:8765"
+# MorHollow Core endpoint. Use HTTPS for remote Core.
+# Local HTTP is allowed only for loopback testing.
+bridge-url: ""
+bridge-port: 8765
+
+# Shared secret must be 32-400 characters: A-Z, a-z, 0-9, _ or -
 bridge-secret: ""
+
+# Sends public Minecraft chat to MorHollow Core.
+# Incoming Discord-to-Minecraft relay is not enabled in this build.
 relay-chat: false
+
 heartbeat-seconds: 20
-poll-seconds: 3
