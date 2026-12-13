@@ -1,5 +1,0 @@
-bridge-url: "http://127.0.0.1:8765"
-bridge-secret: ""
-relay-chat: false
-heartbeat-seconds: 20
-poll-seconds: 3
