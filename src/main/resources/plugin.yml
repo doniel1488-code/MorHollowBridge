@@ -1,6 +1,20 @@
 name: MorHollowBridge
-version: 0.2.0-hotfix1
+version: 0.2.1
 main: ru.morhollow.bridge.MorHollowBridge
 api-version: '1.21.11'
 author: MorHollow
 softdepend: [MorHollowAuth]
+commands:
+  mhbridge:
+    description: Show MorHollowBridge connection status
+    usage: /mhbridge
+    permission: morhollow.bridge.admin
+  mhlink:
+    description: Link Minecraft account with Discord
+    usage: /mhlink <code>
+    permission: morhollow.bridge.link
+permissions:
+  morhollow.bridge.admin:
+    default: op
+  morhollow.bridge.link:
+    default: true
