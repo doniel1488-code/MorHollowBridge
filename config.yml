@@ -1,0 +1,11 @@
+# Remote Paper: set bridge-url to the HTTPS /v1 endpoint.
+# Omit bridge-url to keep the legacy loopback port.
+# bridge-url: "https://morhollow.ru/_bridge/v1"
+# Bot and Minecraft on the same VPS. Do not expose port 8765 to the Internet.
+bridge-port: 8765
+# Generate a DIFFERENT secret from DISCORD_TOKEN. Both sides must match.
+bridge-secret: ''
+# Enable only if all relayed Minecraft chat is public; do not enable for local/clan/private chat plugins.
+relay-chat: false
+heartbeat-seconds: 20
+poll-seconds: 3
