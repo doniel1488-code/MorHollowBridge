@@ -203,7 +203,11 @@ implements Listener {
         tmp0[6] = "online_mode";
         tmp0[7] = String.valueOf(Bukkit.getOnlineMode());
         Map<String, String> payload = (Map<String, String>)(Map)MorHollowBridge.form(tmp0);
-        if (!this.submit(() -> {\n            try { this.http.post("status", payload); this.lastHeartbeat = System.currentTimeMillis(); }\n            catch (IOException exception) { this.warn(); }\n            finally { this.heartbeatPending.set(false); }\n        })) {
+        if (!this.submit(() -> {
+            try { this.http.post("status", payload); this.lastHeartbeat = System.currentTimeMillis(); }
+            catch (IOException exception) { this.warn(); }
+            finally { this.heartbeatPending.set(false); }
+        })) {
             this.heartbeatPending.set(false);
         }
     }
@@ -212,7 +216,11 @@ implements Listener {
         if (!this.pollPending.compareAndSet(false, true)) {
             return;
         }
-        if (!this.submit(() -> {\n            try { this.http.post("poll", Map.of()); }\n            catch (IOException exception) { this.warn(); }\n            finally { this.pollPending.set(false); }\n        })) {
+        if (!this.submit(() -> {
+            try { this.http.post("poll", Map.of()); }
+            catch (IOException exception) { this.warn(); }
+            finally { this.pollPending.set(false); }
+        })) {
             this.pollPending.set(false);
         }
     }
@@ -305,7 +313,16 @@ implements Listener {
         tmp0[6] = "online_mode";
         tmp0[7] = String.valueOf(Bukkit.getOnlineMode());
         Map<String, String> payload = (Map<String, String>)(Map)MorHollowBridge.form(tmp0);
-        if (!this.submit(() -> {\n            try {\n                String response = this.http.post("link", payload);\n                String safeResponse = BridgeText.clean(response, 180);\n                this.main(() -> { Player online = Bukkit.getPlayer(id); if (online != null) MorHollowBridge.send(online, safeResponse.isEmpty() ? "Core принял запрос привязки." : "Ответ Core: " + safeResponse, LIGHT); });\n            } catch (IOException exception) {\n                this.warn();\n                this.main(() -> { Player online = Bukkit.getPlayer(id); if (online != null) MorHollowBridge.send(online, "Не удалось связаться с Core. Попробуй позже.", BAD); });\n            } finally { this.linkPending.remove(id); }\n        })) {
+        if (!this.submit(() -> {
+            try {
+                String response = this.http.post("link", payload);
+                String safeResponse = BridgeText.clean(response, 180);
+                this.main(() -> { Player online = Bukkit.getPlayer(id); if (online != null) MorHollowBridge.send(online, safeResponse.isEmpty() ? "Core принял запрос привязки." : "Ответ Core: " + safeResponse, LIGHT); });
+            } catch (IOException exception) {
+                this.warn();
+                this.main(() -> { Player online = Bukkit.getPlayer(id); if (online != null) MorHollowBridge.send(online, "Не удалось связаться с Core. Попробуй позже.", BAD); });
+            } finally { this.linkPending.remove(id); }
+        })) {
             this.linkPending.remove(id);
             MorHollowBridge.send(p, "\u0421\u0432\u044f\u0437\u043a\u0430 \u0437\u0430\u043d\u044f\u0442\u0430, \u043f\u043e\u0432\u0442\u043e\u0440\u0438 \u043f\u043e\u0437\u0436\u0435.", BAD);
         }
