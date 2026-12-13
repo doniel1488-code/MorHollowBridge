@@ -200,7 +200,7 @@ implements Listener {
         tmp0[4] = "version";
         tmp0[5] = "Paper " + Bukkit.getMinecraftVersion();
         tmp0[6] = "online_mode";
-        tmp0[7] = String.valueOf(this.authenticated);
+        tmp0[7] = String.valueOf(Bukkit.getOnlineMode());
         Map<String, String> payload = (Map<String, String>)(Map)MorHollowBridge.form(tmp0);
         if (!this.submit(this::lambda$heartbeat$2 /* captured: payload */)) {
             this.heartbeatPending.set(false);
