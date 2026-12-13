@@ -1,5 +1,10 @@
-bridge-url: "http://127.0.0.1:8765"
+# URL серверного MorHollow Core API. Для локального теста используйте loopback.
+bridge-url: "http://127.0.0.1:8765/v1"
+
+# Обязательный общий секрет длиной 32-400 символов [A-Za-z0-9_-].
+# Не публикуйте его и не отправляйте в чат.
 bridge-secret: ""
+
 relay-chat: false
 heartbeat-seconds: 20
 poll-seconds: 3
