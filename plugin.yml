@@ -1,0 +1,21 @@
+name: MorHollowBridge
+version: '0.2.0-hotfix1'
+main: ru.morhollow.bridge.MorHollowBridge
+api-version: '1.21.11'
+author: MorHollow
+description: Authenticated HTTPS/loopback integration with MorHollow Core for Paper 1.21.11
+softdepend: [MorHollowAuth]
+commands:
+  mhlink:
+    description: Link your Minecraft account to Discord
+    usage: /mhlink <code>
+    permission: morhollow.bridge.link
+  mhbridge:
+    description: Show bridge status
+    usage: /mhbridge
+    permission: morhollow.bridge.admin
+permissions:
+  morhollow.bridge.link:
+    default: true
+  morhollow.bridge.admin:
+    default: op
